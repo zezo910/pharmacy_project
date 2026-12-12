@@ -52,3 +52,34 @@ backend/
 When the pharmacist marks it **Collected**, `quantity` and `reserved` both go
 down by 1. When it is **Cancelled**, `reserved` goes down by 1 so the unit is
 free again.
+
+## API
+
+### `GET /search?drug=Panadol&lat=30.04&lng=30.97` (F1)
+
+Finds drugs whose name contains `drug` (any letter case) and returns the
+pharmacies that have them now (`available > 0`), nearest first.
+`lat`/`lng` are the customer's location and are optional; without them
+`distanceKm` is `null` and the pharmacy with the most units comes first.
+
+```json
+{
+  "query": "Panadol",
+  "matchedDrugs": [{ "id": 1, "name": "Panadol", "strength": "500 mg", "form": "tablet" }],
+  "results": [
+    {
+      "stockItemId": 2,
+      "pharmacy": { "id": 3, "name": "Nour Pharmacy", "address": "6th of October", "phone": "010…", "latitude": 29.97, "longitude": 30.94 },
+      "drug": { "id": 1, "name": "Panadol", "strength": "500 mg", "form": "tablet", "activeIngredient": "Paracetamol" },
+      "available": 3,
+      "price": 54,
+      "distanceKm": 8.1,
+      "updatedAt": "2026-12-12T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+Use `pharmacy.latitude/longitude` for the map markers and `stockItemId`
+when creating a reservation. Bad input (no `drug`, 1 letter, latitude
+outside -90..90) returns **400**.
