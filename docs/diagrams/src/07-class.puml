@@ -1,0 +1,72 @@
+@startuml
+!include _style.iuml
+title Class Diagram - PharmaLink
+hide empty members
+abstract class Person {
+  - name : String
+  - phone : String
+}
+class Customer {
+  + reserve(stock, qty) : Reservation
+}
+class Pharmacist {
+  - id : int
+  - email : String
+  - passwordHash : String
+  + login() : boolean
+  + collect(r : Reservation)
+  + cancel(r : Reservation)
+}
+class Pharmacy {
+  - id : int
+  - name : String
+  - address : String
+  - latitude : double
+  - longitude : double
+  + distanceTo(lat, lng) : double
+}
+class ActiveIngredient {
+  - id : int
+  - name : String
+}
+class Drug {
+  - id : int
+  - name : String
+  - strength : String
+  - form : String
+  + findAlternatives() : Drug[]
+}
+class StockItem {
+  - id : int
+  - quantity : int
+  - reserved : int
+  - price : decimal
+  + available() : int
+}
+class Reservation {
+  - id : int
+  - code : String
+  - customerName : String
+  - customerPhone : String
+  - quantity : int
+  - status : ReservationStatus
+  - createdAt : DateTime
+  + collect()
+  + cancel()
+}
+enum ReservationStatus {
+  PENDING
+  COLLECTED
+  CANCELLED
+  EXPIRED
+}
+Person <|-- Customer
+Person <|-- Pharmacist
+Pharmacist "1..*" -- "1" Pharmacy : works at >
+Pharmacy "1" o-- "0..*" StockItem : has >
+StockItem "0..*" -- "1" Drug : of >
+Drug "0..*" -- "1" ActiveIngredient : contains >
+Customer "1" -- "0..*" Reservation : makes >
+Reservation "0..*" -- "1" StockItem : holds >
+Reservation ..> ReservationStatus
+@enduml

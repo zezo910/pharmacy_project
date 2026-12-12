@@ -1,0 +1,26 @@
+@startuml
+!include _style.iuml
+title Generalization and Aggregation in PharmaLink
+hide empty members
+package "Generalization (inheritance)" {
+  abstract class Person {
+    name
+    phone
+  }
+  class Customer
+  class Pharmacist {
+    email
+    passwordHash
+  }
+  Person <|-- Customer
+  Person <|-- Pharmacist
+}
+package "Aggregation (whole / part)" {
+  class Pharmacy
+  class StockItem
+  class Drug
+  class ActiveIngredient
+  Pharmacy o-- "0..*" StockItem : stock list
+  ActiveIngredient o-- "0..*" Drug : drugs sharing\nthe ingredient
+}
+@enduml

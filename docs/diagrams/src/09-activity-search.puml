@@ -1,0 +1,35 @@
+@startuml
+!include _style.iuml
+title Activity Diagram (data-driven) - Processing a search request
+start
+:Receive drug name + user location;
+if (Drug name empty?) then (yes)
+  :Return validation error;
+  stop
+endif
+:Normalize name (trim, lower case);
+:Look up drug in Drug table;
+if (Drug exists?) then (no)
+  :Return "drug not found";
+  stop
+endif
+:Get stock rows where available > 0;
+if (Any pharmacy has stock?) then (yes)
+  :Compute distance to each pharmacy;
+  :Sort nearest first;
+  :Return pharmacies;
+else (no)
+  :Get drugs with the same active ingredient;
+  fork
+    :Get their stock rows;
+  fork again
+    :Compute distances;
+  end fork
+  if (Any alternative in stock?) then (yes)
+    :Return alternatives, nearest first;
+  else (no)
+    :Return "not available now";
+  endif
+endif
+stop
+@enduml

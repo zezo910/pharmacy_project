@@ -1,0 +1,38 @@
+@startuml
+!include _style.iuml
+title Process Model - Getting a medicine through PharmaLink
+|Customer|
+start
+:Open PharmaLink website;
+:Type drug name;
+|PharmaLink System|
+:Find pharmacies that have the drug in stock;
+if (Drug available nearby?) then (yes)
+  :Show pharmacies on map\n(nearest first);
+else (no)
+  :Find drugs with the same\nactive ingredient;
+  :Show alternatives on map;
+endif
+|Customer|
+:Choose a pharmacy;
+:Fill reservation form\n(name + phone + quantity);
+|PharmaLink System|
+:Hold the quantity\n(status = PENDING);
+:Show reservation code;
+|Pharmacist|
+:See new reservation on dashboard;
+|Customer|
+:Go to pharmacy and show code;
+|Pharmacist|
+if (Customer came?) then (yes)
+  :Hand over drug, press "Collected";
+  |PharmaLink System|
+  :Decrease stock quantity;
+else (no)
+  |Pharmacist|
+  :Press "Cancel";
+  |PharmaLink System|
+  :Release held quantity;
+endif
+stop
+@enduml

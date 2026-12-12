@@ -1,0 +1,33 @@
+@startuml
+!include _style.iuml
+title Use Case Diagram - PharmaLink (core scope)
+left to right direction
+actor Customer as C
+actor Pharmacist as P
+actor "Map Service" as M <<system>>
+rectangle PharmaLink {
+  usecase "Search for a drug" as UC1
+  usecase "View nearest pharmacies\non map" as UC2
+  usecase "View alternative drugs\n(same active ingredient)" as UC3
+  usecase "Reserve a drug\n(name + phone form)" as UC4
+  usecase "Log in to dashboard" as UC5
+  usecase "View reservations" as UC6
+  usecase "Mark reservation\nas Collected" as UC7
+  usecase "Cancel reservation" as UC8
+  usecase "Update stock" as UC9
+}
+C --> UC1
+C --> UC4
+UC1 ..> UC2 : <<include>>
+UC3 ..> UC1 : <<extend>>\n[drug not available]
+UC2 --> M
+P --> UC5
+P --> UC6
+P --> UC7
+P --> UC8
+P --> UC9
+UC6 ..> UC5 : <<include>>
+UC7 ..> UC5 : <<include>>
+UC8 ..> UC5 : <<include>>
+UC9 ..> UC5 : <<include>>
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+!include _style.iuml
+title DevOps model - Git workflow and CI/CD pipeline
+start
+:Developer creates feature branch\n(feature/search-map ...);
+:Commits + push;
+:Open Pull Request to main;
+partition "GitHub Actions (CI)" {
+  :Install dependencies;
+  :Lint + build;
+  :Run unit + API tests;
+}
+if (All checks pass?) then (yes)
+  :Team member reviews and merges PR;
+  partition "GitHub Actions (CD)" {
+    :Deploy backend + frontend;
+  }
+  :Live app updated;
+else (no)
+  :Fix code on the same branch;
+  detach
+endif
+stop
+@enduml

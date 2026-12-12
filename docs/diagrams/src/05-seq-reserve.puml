@@ -1,0 +1,27 @@
+@startuml
+!include _style.iuml
+title Sequence Diagram - Reserve a drug (no account)
+actor Customer
+participant "ReservationForm\n(Next.js)" as UI
+participant "ReservationController" as CTRL
+participant "ReservationService" as SVC
+database "PostgreSQL\n(Prisma)" as DB
+Customer -> UI : enter name, phone, quantity
+UI -> UI : validate fields
+UI -> CTRL : POST /reservations
+CTRL -> SVC : create(dto)
+SVC -> DB : BEGIN transaction
+SVC -> DB : read stock (quantity, reserved)
+alt available >= requested
+  SVC -> DB : reserved = reserved + qty
+  SVC -> DB : insert Reservation(status = PENDING, code)
+  SVC -> DB : COMMIT
+  SVC --> CTRL : reservation
+  CTRL --> UI : 201 Created + code
+  UI --> Customer : "Reserved! Your code is PL-4821"
+else not enough stock
+  SVC -> DB : ROLLBACK
+  CTRL --> UI : 409 Conflict
+  UI --> Customer : "Not enough stock, try another pharmacy"
+end
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+!include _style.iuml
+title Scrum process used by the team
+start
+:Outline planning\n(product backlog, architecture);
+repeat
+  :Sprint planning\n(pick backlog items);
+  :Develop features on branches\n(daily stand-up, 10 min);
+  :Sprint review (demo)\n+ retrospective;
+repeat while (Backlog items left for this phase?) is (yes)
+->no;
+:Project closure\n(docs, README, final demo);
+stop
+@enduml

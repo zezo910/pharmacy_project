@@ -1,0 +1,20 @@
+@startuml
+!include _style.iuml
+title Context Model - PharmaLink and its environment
+left to right direction
+actor "Customer\n(guest, no account)" as C
+actor "Pharmacist" as P
+rectangle "<<system>>\nPharmaLink\nWeb Platform" as S #DDE8FF
+rectangle "<<external system>>\nMap Service\n(OpenStreetMap / Leaflet)" as MAP
+rectangle "<<external system>>\nBrowser Geolocation API" as GEO
+rectangle "<<external system>>\nGitHub Actions\n(CI/CD)" as CI
+rectangle "<<external system>>\nCloud Hosting\n(Student Pack)" as HOST
+database "PostgreSQL\nDatabase" as DB
+C --> S : search drug,\nreserve
+P --> S : manage reservations
+S --> MAP : map tiles
+S --> GEO : user location
+S --> DB : read / write data
+CI --> HOST : test + deploy
+HOST --> S : runs
+@enduml

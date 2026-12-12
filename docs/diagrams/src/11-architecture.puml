@@ -1,0 +1,23 @@
+@startuml
+!include _style.iuml
+title Architectural Model - Layered client-server
+actor User
+node "Browser" {
+  component "Next.js frontend\n(pages: Search+Map, Reserve, Dashboard)" as FE
+}
+node "Cloud host (backend)" {
+  package "NestJS API" {
+    component "Presentation layer\nControllers (REST)" as C
+    component "Business layer\nSearchService, ReservationService" as S
+    component "Data access layer\nPrisma ORM" as D
+  }
+}
+database "PostgreSQL" as DB
+cloud "OpenStreetMap tiles" as OSM
+User --> FE
+FE --> C : HTTPS / JSON
+C --> S
+S --> D
+D --> DB : SQL
+FE --> OSM : map tiles
+@enduml

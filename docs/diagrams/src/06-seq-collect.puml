@@ -1,0 +1,27 @@
+@startuml
+!include _style.iuml
+title Sequence Diagram - Pharmacist marks reservation Collected / Cancelled
+actor Pharmacist
+participant "Dashboard\n(Next.js)" as UI
+participant "ReservationController" as CTRL
+participant "ReservationService" as SVC
+database "PostgreSQL\n(Prisma)" as DB
+Pharmacist -> UI : open dashboard
+UI -> CTRL : GET /pharmacy/reservations
+CTRL -> DB : pending reservations of this pharmacy
+DB --> UI : list
+alt customer came
+  Pharmacist -> UI : click "Collected"
+  UI -> CTRL : PATCH /reservations/{id}/collect
+  CTRL -> SVC : collect(id)
+  SVC -> DB : quantity = quantity - qty\nreserved = reserved - qty\nstatus = COLLECTED
+else customer did not come
+  Pharmacist -> UI : click "Cancel"
+  UI -> CTRL : PATCH /reservations/{id}/cancel
+  CTRL -> SVC : cancel(id)
+  SVC -> DB : reserved = reserved - qty\nstatus = CANCELLED
+end
+DB --> SVC : ok
+SVC --> UI : updated reservation
+UI --> Pharmacist : list refreshed
+@enduml

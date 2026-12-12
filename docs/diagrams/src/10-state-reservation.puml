@@ -1,0 +1,14 @@
+@startuml
+!include _style.iuml
+title State Diagram (event-driven) - Reservation
+hide empty description
+[*] --> Pending : customer submits form\n[available >= qty] / reserved += qty
+Pending --> Collected : pharmacist clicks "Collected"\n/ quantity -= qty, reserved -= qty
+Pending --> Cancelled : pharmacist clicks "Cancel"\n/ reserved -= qty
+Pending --> Expired : 24 hours pass (optional)\n/ reserved -= qty
+Collected --> [*]
+Cancelled --> [*]
+Expired --> [*]
+Pending : entry / generate reservation code
+Pending : do / show on pharmacist dashboard
+@enduml
