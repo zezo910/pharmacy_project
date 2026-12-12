@@ -3,7 +3,7 @@
 title Sequence Diagram - Search drug and show nearest pharmacies (with alternative)
 actor Customer
 participant "SearchPage\n(Next.js)" as UI
-participant "DrugController\n(NestJS)" as CTRL
+participant "DrugsController\n(NestJS)" as CTRL
 participant "SearchService" as SVC
 database "PostgreSQL\n(Prisma)" as DB
 Customer -> UI : type "Panadol", allow location
@@ -15,10 +15,10 @@ alt pharmacies found
   SVC -> SVC : sort by distance
   SVC --> CTRL : pharmacies (nearest first)
 else no pharmacy has it
-  SVC -> DB : find drugs with same activeIngredient
+  SVC -> DB : find drugs with same activeIngredient,\nstrength and form
   DB --> SVC : alternative drugs + pharmacies
   SVC --> CTRL : alternatives (nearest first)
 end
-CTRL --> UI : JSON result
+CTRL --> UI : JSON {results, alternatives}
 UI --> Customer : markers on map + list
 @enduml

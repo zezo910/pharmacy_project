@@ -54,7 +54,7 @@ A business process with swimlanes: how a customer gets a medicine, from search t
 | **Description** | The customer searches a drug by name and sees the pharmacies that have it, nearest first. |
 | **Data** | Drug name, customer location (latitude, longitude) |
 | **Stimulus** | Customer types the drug name and presses Search |
-| **Response** | Map markers + list of pharmacies; if none, alternatives with the same active ingredient |
+| **Response** | Map markers + list of pharmacies; if none, alternatives with the same active ingredient, strength and form |
 | **Comments** | If location is not allowed, results are shown without distance sorting |
 
 ### Tabular description: Mark reservation as Collected
@@ -85,7 +85,7 @@ Classes, attributes, operations, associations with multiplicity, an enumeration,
 
 ## 6. Generalization and aggregation
 - **Generalization:** `Customer` and `Pharmacist` inherit `name` and `phone` from `Person`; `Pharmacist` adds login data.
-- **Aggregation:** a `Pharmacy` is made of its `StockItem`s; an `ActiveIngredient` groups all `Drug`s that contain it (this is how alternatives are found).
+- **Aggregation:** a `Pharmacy` is made of its `StockItem`s; an `ActiveIngredient` groups all `Drug`s that contain it (alternatives = same ingredient, strength and form).
 
 ![Generalization and aggregation](diagrams/08-generalization-aggregation.png)
 

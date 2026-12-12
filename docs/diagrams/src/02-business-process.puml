@@ -10,7 +10,7 @@ start
 if (Drug available nearby?) then (yes)
   :Show pharmacies on map\n(nearest first);
 else (no)
-  :Find drugs with the same\nactive ingredient;
+  :Find drugs with the same\nactive ingredient, strength, form;
   :Show alternatives on map;
 endif
 |Customer|

@@ -19,7 +19,8 @@ if (Any pharmacy has stock?) then (yes)
   :Sort nearest first;
   :Return pharmacies;
 else (no)
-  :Get drugs with the same active ingredient;
+  :Get drugs with the same active ingredient,
+strength and form;
   fork
     :Get their stock rows;
   fork again

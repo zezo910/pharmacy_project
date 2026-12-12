@@ -35,7 +35,7 @@ goes back to stock.
 | Frontend | Next.js + Tailwind CSS, Leaflet + OpenStreetMap for the map |
 | Backend | NestJS (REST API) |
 | Database | PostgreSQL with Prisma ORM |
-| Tests | Jest (unit) + Supertest (API) |
+| Tests | Vitest (unit) + Supertest (API) |
 | CI/CD | GitHub Actions: test on every PR, deploy on merge to `main` |
 | Hosting | Free hosting from the GitHub Student Developer Pack |
 
@@ -45,7 +45,7 @@ Every member owns **at least 2 features**, each on its own branch and merged by 
 
 | Member | Scrum role | Technical role | Features they own (branch) |
 |---|---|---|---|
-| Momen | Scrum Master + Product Owner | Backend + automated tests | **F1** Drug search + nearest pharmacies API (`feature/search-nearest`)<br>**F2** Alternatives by active ingredient (`feature/alternatives`)<br>CI test pipeline (`feature/ci-tests`) |
+| Momen | Scrum Master + Product Owner | Backend + automated tests | **F1** Drug search + nearest pharmacies API (`feature/search-nearest`)<br>**F2** Alternatives by active ingredient (`feature/alternatives`)<br>Project skeleton + CI test pipeline (`feature/ci-tests`, merges first) |
 | _Member 2_ | Developer | Backend | **F3** Create reservation API, holds stock (`feature/reservation-create`)<br>**F4** Pharmacist dashboard API: list, collect, cancel (`feature/reservation-manage`) |
 | _Member 3_ | Developer | Frontend | **F5** Search page with map (`feature/ui-search-map`)<br>**F6** Reservation form + pharmacist dashboard pages (`feature/ui-reserve-dashboard`) |
 | _Member 4_ | Developer | Database + integration | **F7** Database schema + seed data for real pharmacies and drugs (`feature/db-schema-seed`)<br>**F8** Pharmacist login + connect frontend to API + live deployment (`feature/auth-deploy`) |
@@ -61,7 +61,7 @@ Discussion day is **Wednesday 16 December 2026**. The work is split into short s
 | Sprint | Dates | Goal | Done when |
 |---|---|---|---|
 | Sprint 0 (planning) | Sat 12 Dec | Backlog on GitHub, diagrams, roles, repo + branches ready | Issues created and assigned, this plan merged |
-| Sprint 1 | Sat 12 → Sun 13 Dec | Each feature works on its own | F7 merged first (everyone needs the schema); F1–F6 APIs and pages work locally with seed data |
+| Sprint 1 | Sat 12 → Sun 13 Dec | Each feature works on its own | CI + NestJS skeleton merged first, then F7 (schema); F1–F6 APIs and pages work locally with seed data |
 | Sprint 2 | Mon 14 → Tue 15 Dec | Everything connected, tested and live | F8 merged, all tests green in GitHub Actions, app deployed, README has the live link |
 | Rehearsal | Tue 15 Dec (evening) | Each member explains their own features and commits | Everyone can show their PRs and walk through their code |
 | Discussion | Wed 16 Dec | Demo to the doctor | |
@@ -70,8 +70,8 @@ Discussion day is **Wednesday 16 December 2026**. The work is split into short s
 
 | Member | Deadline 1 | Deadline 2 |
 |---|---|---|
-| Member 4 (DB) | F7 schema + seed: **Sat 12 Dec, night** | F8 login + wiring + deployment: **Mon 14 Dec** |
-| Momen | F1 + F2: **Sun 13 Dec** | CI pipeline + all tests: **Mon 14 Dec** |
+| Member 4 (DB) | F7 schema + seed: **Sat 12 Dec, night** (right after the skeleton) | F8 login + wiring + deployment: **Mon 14 Dec** |
+| Momen | Project skeleton + CI pipeline: **Sat 12 Dec** (merges first) · F1 + F2: **Sun 13 Dec** | All tests green: **Mon 14 Dec** |
 | Member 2 | F3 + F4: **Sun 13 Dec** | API tests for F3–F4: **Mon 14 Dec** |
 | Member 3 | F5 + F6 with mock data: **Sun 13 Dec** | Connected to the real API: **Mon 14 Dec** |
 | Everyone | Final fixes + docs: **Tue 15 Dec, 6 PM** | Rehearsal: **Tue 15 Dec, evening** |
@@ -88,7 +88,7 @@ Discussion day is **Wednesday 16 December 2026**. The work is split into short s
 | F5 | As a customer, I want a clear search page with a map | Must | Member 3 |
 | F6 | As a customer/pharmacist, I want simple reservation and dashboard pages | Must | Member 3 |
 | F8 | As a pharmacist, I want to log in, and as a team we want the app online | Must | Member 4 |
-| T1 | As a team, every PR runs the tests automatically | Must | Momen |
+| T1 | As a team, we need the project skeleton and every PR to run the tests automatically | Must | Momen |
 | X1 | Reservation expires after 24 hours if not collected | Could | Member 2 |
 
 ## 7. Main business rules
@@ -98,7 +98,7 @@ Discussion day is **Wednesday 16 December 2026**. The work is split into short s
 3. **Collected** reduces both `quantity` and `reserved` by the reserved amount.
 4. **Cancel** (or expiry) reduces only `reserved`, so the drug is available again.
 5. A reservation can be reserved only if `available >= requested quantity`.
-6. Alternatives = other drugs with the same active ingredient that are in stock.
+6. Alternatives = other drugs with the same active ingredient, strength and form that are in stock.
 7. The phone number must be a valid Egyptian mobile number (11 digits, starts with 01).
 
 ## 8. Git workflow
