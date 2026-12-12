@@ -1,0 +1,12 @@
+// PharmaLink database schema
+// The tables (models) are added in feature/db-schema-seed.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
