@@ -74,7 +74,7 @@ describe('SearchService.findNearest', () => {
 
     const result = await service.findNearest('Unknown', customer);
 
-    expect(result).toEqual({ query: 'Unknown', matchedDrugs: [], results: [] });
+    expect(result).toEqual({ query: 'Unknown', matchedDrugs: [], results: [], alternatives: [] });
     expect(prisma.stockItem.findMany).not.toHaveBeenCalled();
   });
 
@@ -93,3 +93,86 @@ describe('SearchService.findNearest', () => {
   });
 });
 
+// F2: alternatives with the same active ingredient.
+describe('SearchService alternatives', () => {
+  const panadol = { id: 1, name: 'Panadol', strength: '500 mg', form: 'tablet' };
+
+  // drug.findMany is called: 1) search by name, 2) original drug details, 3) equivalents
+  function fakePrisma(opts: { nameMatches: object[]; originals?: object[]; equivalents?: object[]; stockCalls: object[][] }) {
+    const stockFindMany = vi.fn();
+    for (const rows of opts.stockCalls) stockFindMany.mockResolvedValueOnce(rows);
+    return {
+      drug: {
+        findMany: vi
+          .fn()
+          .mockResolvedValueOnce(opts.nameMatches)
+          .mockResolvedValueOnce(opts.originals ?? [])
+          .mockResolvedValueOnce(opts.equivalents ?? []),
+      },
+      stockItem: { findMany: stockFindMany, fields: { reserved: 'reserved-field-ref' } },
+    };
+  }
+
+  it('does not look for alternatives when the drug itself is available', async () => {
+    const prisma = fakePrisma({ nameMatches: [panadol], stockCalls: [[row(1, near, 5)]] });
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest('Panadol', customer);
+
+    expect(result.results).toHaveLength(1);
+    expect(result.alternatives).toEqual([]);
+    expect(prisma.drug.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('suggests in-stock equivalents when no pharmacy has the drug', async () => {
+    const paramolRow = { ...row(7, near, 8), drug: { id: 2, name: 'Paramol', strength: '500 mg', form: 'tablet', activeIngredient: { name: 'Paracetamol' } } };
+    const prisma = fakePrisma({
+      nameMatches: [panadol],
+      originals: [{ activeIngredientId: 10, strength: '500 mg', form: 'tablet' }],
+      equivalents: [{ id: 2 }],
+      stockCalls: [[], [paramolRow]],
+    });
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest('Panadol', customer);
+
+    expect(result.results).toEqual([]);
+    expect(result.alternatives.map((a) => a.drug.name)).toEqual(['Paramol']);
+  });
+
+  it('looks for same ingredient + strength + form, excluding the drug itself', async () => {
+    const prisma = fakePrisma({
+      nameMatches: [panadol],
+      originals: [{ activeIngredientId: 10, strength: '500 mg', form: 'tablet' }],
+      equivalents: [],
+      stockCalls: [[]],
+    });
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    await service.findNearest('Panadol', customer);
+
+    expect(prisma.drug.findMany).toHaveBeenNthCalledWith(3, {
+      where: {
+        id: { notIn: [1] },
+        OR: [
+          {
+            activeIngredientId: 10,
+            strength: { equals: '500 mg', mode: 'insensitive' },
+            form: { equals: 'tablet', mode: 'insensitive' },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+  });
+
+  it('returns no alternatives when the drug name matched nothing', async () => {
+    const prisma = fakePrisma({ nameMatches: [], stockCalls: [] });
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest('Xyzzy', customer);
+
+    expect(result.alternatives).toEqual([]);
+    expect(prisma.drug.findMany).toHaveBeenCalledTimes(1);
+  });
+});
