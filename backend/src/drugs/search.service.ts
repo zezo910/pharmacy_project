@@ -17,6 +17,8 @@ export interface SearchResult {
   query: string;
   matchedDrugs: { id: number; name: string; strength: string; form: string }[];
   results: PharmacyResult[];
+  // F2: filled only when no pharmacy has the drug itself.
+  alternatives: PharmacyResult[];
 }
 
 // The shape Prisma returns for a stock row with its pharmacy and drug.
@@ -48,8 +50,42 @@ export class SearchService {
       orderBy: { name: 'asc' },
     });
 
-    const rows = await this.findAvailableStock(matchedDrugs.map((d) => d.id));
-    return { query, matchedDrugs, results: rankByDistance(rows, location) };
+    const drugIds = matchedDrugs.map((d) => d.id);
+    const results = rankByDistance(await this.findAvailableStock(drugIds), location);
+
+    // F2: nothing in stock → suggest drugs with the same active ingredient.
+    const alternatives =
+      results.length === 0 && drugIds.length > 0
+        ? await this.findAlternatives(drugIds, location)
+        : [];
+
+    return { query, matchedDrugs, results, alternatives };
+  }
+
+  // F2: pharmacies that have a drug equivalent to one of these drugs:
+  // same active ingredient, same strength and same form (Panadol 500 mg
+  // tablet → Paramol 500 mg tablet, but NOT Panadol syrup).
+  async findAlternatives(drugIds: number[], location?: GeoPoint): Promise<PharmacyResult[]> {
+    const originals = await this.prisma.drug.findMany({
+      where: { id: { in: drugIds } },
+      select: { activeIngredientId: true, strength: true, form: true },
+    });
+    if (originals.length === 0) return [];
+
+    const equivalents = await this.prisma.drug.findMany({
+      where: {
+        id: { notIn: drugIds },
+        OR: originals.map(({ activeIngredientId, strength, form }) => ({
+          activeIngredientId,
+          strength: { equals: strength, mode: 'insensitive' as const },
+          form: { equals: form, mode: 'insensitive' as const },
+        })),
+      },
+      select: { id: true },
+    });
+
+    const rows = await this.findAvailableStock(equivalents.map((d) => d.id));
+    return rankByDistance(rows, location);
   }
 
   // Stock rows for these drugs where something is left to reserve.

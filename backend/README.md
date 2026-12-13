@@ -76,10 +76,28 @@ pharmacies that have them now (`available > 0`), nearest first.
       "distanceKm": 8.1,
       "updatedAt": "2026-12-12T10:00:00.000Z"
     }
-  ]
+  ],
+  "alternatives": []
 }
 ```
 
 Use `pharmacy.latitude/longitude` for the map markers and `stockItemId`
 when creating a reservation. Bad input (no `drug`, 1 letter, latitude
 outside -90..90) returns **400**.
+
+When **no pharmacy** has the drug, `results` is empty and `alternatives`
+(F2) lists pharmacies that have an equivalent drug instead, in the same
+format and order.
+
+### `GET /drugs/:id/alternatives?lat=30.04&lng=30.97` (F2)
+
+Equivalent drugs that are in stock, nearest first. Equivalent means the
+**same active ingredient, strength and form**: Panadol 500 mg tablet →
+Paramol 500 mg tablet, but not Panadol syrup. The drug itself is never
+suggested.
+
+```json
+{ "drug": { "id": 1, "name": "Panadol", "...": "..." }, "alternatives": [ /* same shape as results */ ] }
+```
+
+Unknown id → **404**, id that is not a number → **400**.
