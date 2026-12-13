@@ -1,5 +1,4 @@
-// PharmaLink database schema
-// The tables (models) are added in feature/db-schema-seed.
+// PharmaLink database schema (matches docs/diagrams/07-class.png)
 // Docs: https://pris.ly/d/prisma-schema
 
 generator client {
@@ -9,4 +8,86 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// A pharmacy on the map.
+model Pharmacy {
+  id          Int          @id @default(autoincrement())
+  name        String
+  address     String
+  phone       String?
+  latitude    Float
+  longitude   Float
+  stockItems  StockItem[]
+  pharmacists Pharmacist[]
+}
+
+// The chemical that makes the drug work, e.g. Paracetamol.
+model ActiveIngredient {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  drugs Drug[]
+}
+
+// A drug product, e.g. Panadol 500 mg tablet.
+// Two drugs are alternatives when they share activeIngredient, strength and form.
+model Drug {
+  id                 Int              @id @default(autoincrement())
+  name               String
+  strength           String // e.g. "500 mg"
+  form               String // e.g. "tablet", "syrup"
+  activeIngredient   ActiveIngredient @relation(fields: [activeIngredientId], references: [id])
+  activeIngredientId Int
+  stockItems         StockItem[]
+
+  @@index([activeIngredientId, strength, form])
+}
+
+// How many units of one drug one pharmacy has.
+// available = quantity - reserved
+model StockItem {
+  id           Int           @id @default(autoincrement())
+  pharmacy     Pharmacy      @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  pharmacyId   Int
+  drug         Drug          @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  drugId       Int
+  quantity     Int           @default(0)
+  reserved     Int           @default(0)
+  price        Decimal       @db.Decimal(10, 2)
+  updatedAt    DateTime      @updatedAt
+  reservations Reservation[]
+
+  @@unique([pharmacyId, drugId])
+}
+
+enum ReservationStatus {
+  PENDING // reserved, units held (reserved += quantity)
+  COLLECTED // picked up (quantity -= q, reserved -= q)
+  CANCELLED // released (reserved -= q)
+  EXPIRED // not collected in time (reserved -= q)
+}
+
+// A customer's reservation. No customer account: name + phone from a form.
+model Reservation {
+  id            Int               @id @default(autoincrement())
+  code          String            @unique // short code the customer shows at the pharmacy
+  customerName  String
+  customerPhone String
+  quantity      Int               @default(1)
+  status        ReservationStatus @default(PENDING)
+  stockItem     StockItem         @relation(fields: [stockItemId], references: [id])
+  stockItemId   Int
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
+// A pharmacist who logs in to the dashboard of one pharmacy.
+model Pharmacist {
+  id           Int      @id @default(autoincrement())
+  name         String
+  phone        String?
+  email        String   @unique
+  passwordHash String
+  pharmacy     Pharmacy @relation(fields: [pharmacyId], references: [id])
+  pharmacyId   Int
 }
