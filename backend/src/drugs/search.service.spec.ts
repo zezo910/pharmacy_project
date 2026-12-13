@@ -1,0 +1,95 @@
+import { PrismaService } from '../prisma/prisma.service.js';
+import { rankByDistance, SearchService } from './search.service.js';
+
+// A fake stock row, like the ones Prisma returns.
+function row(id: number, pharmacy: { latitude: number; longitude: number }, quantity: number, reserved = 0) {
+  return {
+    id,
+    quantity,
+    reserved,
+    price: { toString: () => '54.00' },
+    updatedAt: new Date('2026-12-12T10:00:00Z'),
+    pharmacy: { id, name: `Pharmacy ${id}`, address: 'Somewhere', phone: null, ...pharmacy },
+    drug: { id: 1, name: 'Panadol', strength: '500 mg', form: 'tablet', activeIngredient: { name: 'Paracetamol' } },
+  };
+}
+
+const customer = { latitude: 30.0444, longitude: 30.9763 }; // Sheikh Zayed
+const near = { latitude: 30.0201, longitude: 30.9806 }; // ~2.7 km
+const far = { latitude: 30.0385, longitude: 31.2123 }; // ~22.7 km
+
+describe('rankByDistance', () => {
+  it('puts the nearest pharmacy first', () => {
+    const results = rankByDistance([row(1, far, 5), row(2, near, 5)], customer);
+    expect(results.map((r) => r.pharmacy.id)).toEqual([2, 1]);
+    expect(results[0].distanceKm).toBeLessThan(results[1].distanceKm!);
+  });
+
+  it('computes available = quantity - reserved', () => {
+    const [result] = rankByDistance([row(1, near, 10, 3)], customer);
+    expect(result.available).toBe(7);
+  });
+
+  it('turns the Decimal price into a number', () => {
+    const [result] = rankByDistance([row(1, near, 1)], customer);
+    expect(result.price).toBe(54);
+  });
+
+  it('without a location: no distance, most available first', () => {
+    const results = rankByDistance([row(1, near, 2), row(2, far, 9)]);
+    expect(results.map((r) => r.distanceKm)).toEqual([null, null]);
+    expect(results.map((r) => r.pharmacy.id)).toEqual([2, 1]);
+  });
+
+  it('returns an empty list for no rows', () => {
+    expect(rankByDistance([], customer)).toEqual([]);
+  });
+});
+
+describe('SearchService.findNearest', () => {
+  function fakePrisma(drugs: object[], stockRows: object[]) {
+    return {
+      drug: { findMany: vi.fn().mockResolvedValue(drugs) },
+      stockItem: {
+        findMany: vi.fn().mockResolvedValue(stockRows),
+        fields: { reserved: 'reserved-field-ref' },
+      },
+    };
+  }
+
+  it('searches drug names without caring about case or spaces', async () => {
+    const prisma = fakePrisma([], []);
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    await service.findNearest('  panadol ', customer);
+
+    expect(prisma.drug.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { name: { contains: 'panadol', mode: 'insensitive' } } }),
+    );
+  });
+
+  it('does not query stock when no drug matches', async () => {
+    const prisma = fakePrisma([], []);
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest('Unknown', customer);
+
+    expect(result).toEqual({ query: 'Unknown', matchedDrugs: [], results: [] });
+    expect(prisma.stockItem.findMany).not.toHaveBeenCalled();
+  });
+
+  it('asks only for rows where quantity > reserved, then ranks them', async () => {
+    const prisma = fakePrisma([{ id: 1, name: 'Panadol', strength: '500 mg', form: 'tablet' }], [row(1, far, 5), row(2, near, 5)]);
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest('Panadol', customer);
+
+    expect(prisma.stockItem.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { drugId: { in: [1] }, quantity: { gt: 'reserved-field-ref' } },
+      }),
+    );
+    expect(result.results.map((r) => r.pharmacy.id)).toEqual([2, 1]);
+  });
+});
+
