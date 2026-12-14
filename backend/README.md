@@ -48,12 +48,32 @@ backend/
 
 ## Stock rule
 
-`available = quantity - reserved`. A new reservation adds 1 to `reserved`.
-When the pharmacist marks it **Collected**, `quantity` and `reserved` both go
-down by 1. When it is **Cancelled**, `reserved` goes down by 1 so the unit is
-free again.
+`available = quantity - reserved`. A new reservation adds its requested
+quantity to `reserved`. When the pharmacist marks it **Collected**, `quantity`
+and `reserved` both go down by the reserved amount. When it is **Cancelled**,
+`reserved` goes down by that amount so the units are free again.
 
 ## API
+
+### `POST /reservations` (F3)
+
+Creates a reservation without requiring a customer account. Use the `stockItemId`
+from a search result.
+
+```json
+{
+  "stockItemId": 2,
+  "customerName": "Mona Ali",
+  "customerPhone": "01012345678",
+  "quantity": 2
+}
+```
+
+Returns **201** with a `PENDING` reservation and its pickup code. The requested
+quantity is added to `reserved`, not subtracted from `quantity`. The phone must
+be an 11-digit Egyptian mobile number starting with `01`; quantity and stock
+item ID must be positive integers. Unknown stock item → **404**; insufficient
+available stock → **409**.
 
 ### `GET /search?drug=Panadol&lat=30.04&lng=30.97` (F1)
 
