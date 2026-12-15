@@ -1,13 +1,15 @@
 # Frontend CI: on every pull request that touches the frontend, install,
 # lint and build it, so a PR that breaks the site can't be merged unnoticed.
+# (It only triggers on frontend/ changes, so it stays quiet until the
+# frontend folder exists on main.)
 name: Frontend CI
 
 on:
   push:
     branches: [main]
-    paths: ['frontend/**', '.github/workflows/frontend-ci.yml']
+    paths: ['frontend/**']
   pull_request:
-    paths: ['frontend/**', '.github/workflows/frontend-ci.yml']
+    paths: ['frontend/**']
 
 jobs:
   frontend:
