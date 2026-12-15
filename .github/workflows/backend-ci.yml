@@ -1,14 +1,13 @@
-# Backend CI: on every push and pull request that touches the backend,
-# install, lint, build and run all the automated tests against a real
-# PostgreSQL database. A PR should only be merged when this is green.
+# Backend CI: on every push to main and every pull request, install, lint,
+# build and run all the automated tests against a real PostgreSQL database.
+# It runs on every PR (not only backend ones) because `test` is a required
+# check on main: a PR where it never runs could never be merged.
 name: Backend CI
 
 on:
   push:
     branches: [main]
-    paths: ['backend/**', '.github/workflows/backend-ci.yml']
   pull_request:
-    paths: ['backend/**', '.github/workflows/backend-ci.yml']
 
 jobs:
   test:
