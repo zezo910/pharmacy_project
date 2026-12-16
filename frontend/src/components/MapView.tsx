@@ -1,5 +1,6 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import type { PharmacyResult } from '../api/types';
+import { pharmacyDisplay } from './pharmacyDisplay';
 
 export function MapView({ items }: { items: PharmacyResult[] }) {
   const center: [number, number] = items[0]
@@ -19,10 +20,11 @@ export function MapView({ items }: { items: PharmacyResult[] }) {
             position={[item.pharmacy.latitude, item.pharmacy.longitude]}
           >
             <Popup>
-              <strong>{item.pharmacy.name}</strong>
-              <br />{item.pharmacy.address}
-              <br />{item.drug.name} {item.drug.strength} — {item.available} in stock
-              <br />{item.price} EGP
+              <strong>{pharmacyDisplay(item.pharmacy).name}</strong>
+              <br />{pharmacyDisplay(item.pharmacy).address}
+              <br />{item.drug.name} {item.drug.strength} — {item.available} sample units
+              <br />{item.price} EGP (sample)
+              <br /><small>Simulated pharmacy location</small>
               {item.distanceKm !== null && (
                 <><br />{item.distanceKm.toFixed(1)} km away</>
               )}

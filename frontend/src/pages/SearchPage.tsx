@@ -26,7 +26,12 @@ export function SearchPage() {
   return (
     <div className="app">
       <h1>PharmaLink</h1>
-      <p className="subtitle">Find a pharmacy near you that has your medicine</p>
+      <p className="subtitle">Explore medicine availability across Egypt</p>
+
+      <aside className="demo-notice" role="note">
+        <strong>University project preview</strong>
+        <span>Pharmacy locations, prices and inventory are simulated. Not for real medicine purchases or treatment decisions.</span>
+      </aside>
 
       <SearchBar onSubmit={handleSearch} loading={loading} />
 
@@ -34,7 +39,7 @@ export function SearchPage() {
 
       {data && data.results.length > 0 && (
         <>
-          <h2 className="section-title">Pharmacies that have {data.query}</h2>
+          <h2 className="section-title">Sample results for {data.query}</h2>
           <MapView items={data.results} />
           <ResultList items={data.results} />
         </>
@@ -43,8 +48,8 @@ export function SearchPage() {
       {data && data.results.length === 0 && data.alternatives.length > 0 && (
         <>
           <p className="not-available">
-            <strong>{data.query}</strong> is not available — here are alternatives
-            with the same active ingredient.
+            <strong>{data.query}</strong> has no available sample stock. Here are catalog matches
+            with the same active ingredient, strength and form. Ask a pharmacist before making any real substitution.
           </p>
           <MapView items={data.alternatives} />
           <ResultList items={data.alternatives} />
@@ -53,7 +58,7 @@ export function SearchPage() {
 
       {data && data.results.length === 0 && data.alternatives.length === 0 && (
         <p className="empty">
-          No pharmacy has <strong>{data.query}</strong>, and no alternatives were found.
+          No sample results or catalog matches were found for <strong>{data.query}</strong>.
         </p>
       )}
     </div>
