@@ -11,15 +11,15 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # PostgreSQL 16 comes preinstalled on this runner image. We use it instead
+    # of a Docker service container, because pulling postgres:16 from Docker
+    # Hub failed with 429 Too Many Requests (rate limit).
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: backend
 
-    services:
-      postgres:
-        image: postgres:16
-        env:
+    env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: pharmalink_test
@@ -36,6 +36,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Start PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+          sudo -u postgres createdb pharmalink_test
+          pg_isready -h localhost -p 5432
 
       - uses: actions/setup-node@v4
         with:
