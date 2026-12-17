@@ -1,35 +1,23 @@
-# Backend CI: on every push and pull request that touches the backend,
-# install, lint, build and run all the automated tests against a real
-# PostgreSQL database. A PR should only be merged when this is green.
+# Backend CI: on every push to main and every pull request, install, lint,
+# build and run all the automated tests against a real PostgreSQL database.
+# It runs on every PR (not only backend ones) because `test` is a required
+# check on main: a PR where it never runs could never be merged.
 name: Backend CI
 
 on:
   push:
     branches: [main]
-    paths: ['backend/**', '.github/workflows/backend-ci.yml']
   pull_request:
-    paths: ['backend/**', '.github/workflows/backend-ci.yml']
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # PostgreSQL 16 comes preinstalled on this runner image. We use it instead
+    # of a Docker service container, because pulling postgres:16 from Docker
+    # Hub failed with 429 Too Many Requests (rate limit).
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: backend
-
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: pharmalink_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pharmalink_test?schema=public
@@ -37,6 +25,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Start PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+          sudo -u postgres createdb pharmalink_test
+          pg_isready -h localhost -p 5432
 
       - uses: actions/setup-node@v4
         with:
