@@ -43,6 +43,7 @@ backend/
   prisma/seed.ts           demo data
   src/prisma/              database connection used by every module
   src/app.controller.ts    GET /  health check
+  src/tracking/            F9: customer tracks a reservation by its code
   test/                    end-to-end tests
 ```
 
@@ -121,3 +122,23 @@ suggested.
 ```
 
 Unknown id → **404**, id that is not a number → **400**.
+
+### `GET /reservations/track/PL-3F2A9B7C1D0E` (F9)
+
+The customer types the code they got after reserving and sees its status.
+Public (no login), because the customer has no account. It never returns
+the customer's name or phone. Lower case and spaces are accepted.
+
+```json
+{
+  "code": "PL-3F2A9B7C1D0E",
+  "status": "PENDING",
+  "quantity": 2,
+  "createdAt": "2026-12-18T10:00:00.000Z",
+  "updatedAt": "2026-12-18T10:00:00.000Z",
+  "drug": { "name": "Panadol", "strength": "500 mg", "form": "tablet" },
+  "pharmacy": { "name": "Dawaa Pharmacy", "address": "Dokki", "phone": "0100…", "latitude": 30.03, "longitude": 31.21 }
+}
+```
+
+Unknown code → **404**, text that is not a code → **400**.

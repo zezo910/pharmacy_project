@@ -5,9 +5,10 @@ import { AuthModule } from './auth/auth.module.js';
 import { DrugsModule } from './drugs/drugs.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
+import { TrackingModule } from './tracking/tracking.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, DrugsModule, ReservationsModule, AuthModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, DrugsModule, ReservationsModule, AuthModule, TrackingModule],
   controllers: [AppController],
 })
 export class AppModule {}
