@@ -11,15 +11,14 @@ export class DrugsController {
     private readonly prisma: PrismaService,
   ) {}
 
-  // F1: GET /search?drug=Panadol&lat=30.04&lng=30.97
+  // GET /search?drug=Panadol&category=pain-fever&lat=30.04&lng=30.97
   @Get('search')
-  searchNearest(@Query() { drug, lat, lng }: SearchQueryDto) {
+  searchNearest(@Query() { drug, category, lat, lng }: SearchQueryDto) {
     const location = lat !== undefined && lng !== undefined ? { latitude: lat, longitude: lng } : undefined;
-    return this.search.findNearest(drug, location);
+    return this.search.findNearest(drug, location, category);
   }
 
-  // F2: GET /drugs/3/alternatives?lat=30.04&lng=30.97
-  // Same active ingredient + strength + form, in stock, nearest first.
+  // GET /drugs/3/alternatives?lat=30.04&lng=30.97
   @Get('drugs/:id/alternatives')
   async alternatives(@Param('id', ParseIntPipe) id: number, @Query() { lat, lng }: LocationQueryDto) {
     const drug = await this.prisma.drug.findUnique({ where: { id } });
