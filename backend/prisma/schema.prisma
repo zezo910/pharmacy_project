@@ -29,6 +29,17 @@ model ActiveIngredient {
   drugs Drug[]
 }
 
+// A shopping category, e.g. Pain & Fever.
+model Category {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  icon        String?
+  sortOrder   Int     @default(0)
+  drugs       Drug[]
+}
+
 // A drug product, e.g. Panadol 500 mg tablet.
 // Two drugs are alternatives when they share activeIngredient, strength and form.
 model Drug {
@@ -38,9 +49,12 @@ model Drug {
   form               String // e.g. "tablet", "syrup"
   activeIngredient   ActiveIngredient @relation(fields: [activeIngredientId], references: [id])
   activeIngredientId Int
+  category           Category?        @relation(fields: [categoryId], references: [id])
+  categoryId         Int?
   stockItems         StockItem[]
 
   @@index([activeIngredientId, strength, form])
+  @@index([categoryId])
 }
 
 // How many units of one drug one pharmacy has.
