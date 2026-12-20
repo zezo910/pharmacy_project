@@ -206,3 +206,75 @@ body {
 .status-pending { background: #fef3c7; color: #92400e; }
 .status-collected { background: #dcfce7; color: #166534; }
 .status-cancelled, .status-expired { background: #fee2e2; color: #991b1b; }
+/* Category filter */
+.category-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -8px 0 20px;
+}
+
+.category-filter-label {
+  flex: 0 0 auto;
+  color: #555;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.category-filter-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.category-filter-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 999px;
+  color: #333;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.category-filter-chips button:hover {
+  border-color: #0b6e4f;
+}
+
+.category-filter-chips button.selected {
+  background: #0b6e4f;
+  border-color: #0b6e4f;
+  color: #fff;
+}
+
+.category-filter-chips button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.category-filter-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(11, 110, 79, 0.12);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.category-filter-chips button.selected .category-filter-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 640px) {
+  .category-filter {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}

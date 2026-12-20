@@ -10,7 +10,14 @@ function row(id: number, pharmacy: { latitude: number; longitude: number }, quan
     price: { toString: () => '54.00' },
     updatedAt: new Date('2026-12-12T10:00:00Z'),
     pharmacy: { id, name: `Pharmacy ${id}`, address: 'Somewhere', phone: null, ...pharmacy },
-    drug: { id: 1, name: 'Panadol', strength: '500 mg', form: 'tablet', activeIngredient: { name: 'Paracetamol' } },
+    drug: {
+      id: 1,
+      name: 'Panadol',
+      strength: '500 mg',
+      form: 'tablet',
+      activeIngredient: { name: 'Paracetamol' },
+      category: { name: 'Pain & Fever', slug: 'pain-fever' },
+    },
   };
 }
 
@@ -74,12 +81,29 @@ describe('SearchService.findNearest', () => {
 
     const result = await service.findNearest('Unknown', customer);
 
-    expect(result).toEqual({ query: 'Unknown', matchedDrugs: [], results: [], alternatives: [] });
+    expect(result).toEqual({
+      query: 'Unknown',
+      category: null,
+      matchedDrugs: [],
+      results: [],
+      alternatives: [],
+    });
     expect(prisma.stockItem.findMany).not.toHaveBeenCalled();
   });
 
   it('asks only for rows where quantity > reserved, then ranks them', async () => {
-    const prisma = fakePrisma([{ id: 1, name: 'Panadol', strength: '500 mg', form: 'tablet' }], [row(1, far, 5), row(2, near, 5)]);
+    const prisma = fakePrisma(
+      [
+        {
+          id: 1,
+          name: 'Panadol',
+          strength: '500 mg',
+          form: 'tablet',
+          category: { name: 'Pain & Fever', slug: 'pain-fever' },
+        },
+      ],
+      [row(1, far, 5), row(2, near, 5)],
+    );
     const service = new SearchService(prisma as unknown as PrismaService);
 
     const result = await service.findNearest('Panadol', customer);
@@ -90,6 +114,73 @@ describe('SearchService.findNearest', () => {
       }),
     );
     expect(result.results.map((r) => r.pharmacy.id)).toEqual([2, 1]);
+  });
+
+  it('filters by category slug together with the drug name', async () => {
+    const prisma = fakePrisma(
+      [
+        {
+          id: 1,
+          name: 'Panadol',
+          strength: '500 mg',
+          form: 'tablet',
+          category: { name: 'Pain & Fever', slug: 'pain-fever' },
+        },
+      ],
+      [row(1, near, 5)],
+    );
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest('Panadol', customer, 'pain-fever');
+
+    expect(prisma.drug.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          name: { contains: 'Panadol', mode: 'insensitive' },
+          category: { slug: 'pain-fever' },
+        },
+      }),
+    );
+    expect(result.category).toBe('pain-fever');
+    expect(result.results).toHaveLength(1);
+  });
+
+  it('searches by category without a drug name', async () => {
+    const zyrtecRow = {
+      ...row(3, near, 4),
+      drug: {
+        id: 14,
+        name: 'Zyrtec',
+        strength: '10 mg',
+        form: 'tablet',
+        activeIngredient: { name: 'Cetirizine' },
+        category: { name: 'Allergy', slug: 'allergy' },
+      },
+    };
+    const prisma = fakePrisma(
+      [
+        {
+          id: 14,
+          name: 'Zyrtec',
+          strength: '10 mg',
+          form: 'tablet',
+          category: { name: 'Allergy', slug: 'allergy' },
+        },
+      ],
+      [zyrtecRow],
+    );
+    const service = new SearchService(prisma as unknown as PrismaService);
+
+    const result = await service.findNearest(undefined, customer, 'allergy');
+
+    expect(prisma.drug.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { category: { slug: 'allergy' } },
+      }),
+    );
+    expect(result.query).toBe('');
+    expect(result.category).toBe('allergy');
+    expect(result.results[0].drug.name).toBe('Zyrtec');
   });
 });
 
@@ -125,7 +216,17 @@ describe('SearchService alternatives', () => {
   });
 
   it('suggests in-stock equivalents when no pharmacy has the drug', async () => {
-    const paramolRow = { ...row(7, near, 8), drug: { id: 2, name: 'Paramol', strength: '500 mg', form: 'tablet', activeIngredient: { name: 'Paracetamol' } } };
+    const paramolRow = {
+      ...row(7, near, 8),
+      drug: {
+        id: 2,
+        name: 'Paramol',
+        strength: '500 mg',
+        form: 'tablet',
+        activeIngredient: { name: 'Paracetamol' },
+        category: { name: 'Pain & Fever', slug: 'pain-fever' },
+      },
+    };
     const prisma = fakePrisma({
       nameMatches: [panadol],
       originals: [{ activeIngredientId: 10, strength: '500 mg', form: 'tablet' }],

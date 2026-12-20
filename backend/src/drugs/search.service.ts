@@ -2,11 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { distanceKm, GeoPoint } from './geo.js';
 
-// One row on the map / in the list: a pharmacy that has the drug now.
 export interface PharmacyResult {
-  stockItemId: number; // the frontend sends this when reserving
+  stockItemId: number;
   pharmacy: { id: number; name: string; address: string; phone: string | null; latitude: number; longitude: number };
-  drug: { id: number; name: string; strength: string; form: string; activeIngredient: string };
+  drug: {
+    id: number;
+    name: string;
+    strength: string;
+    form: string;
+    activeIngredient: string;
+    category: { name: string; slug: string } | null;
+  };
   available: number;
   price: number;
   distanceKm: number | null;
@@ -15,16 +21,21 @@ export interface PharmacyResult {
 
 export interface SearchResult {
   query: string;
-  matchedDrugs: { id: number; name: string; strength: string; form: string }[];
+  category: string | null;
+  matchedDrugs: {
+    id: number;
+    name: string;
+    strength: string;
+    form: string;
+    category: { name: string; slug: string } | null;
+  }[];
   results: PharmacyResult[];
-  // F2: filled only when no pharmacy has the drug itself.
   alternatives: PharmacyResult[];
 }
 
-// The shape Prisma returns for a stock row with its pharmacy and drug.
 const stockInclude = {
   pharmacy: true,
-  drug: { include: { activeIngredient: true } },
+  drug: { include: { activeIngredient: true, category: true } },
 } as const;
 
 type StockRow = {
@@ -34,38 +45,62 @@ type StockRow = {
   price: { toString(): string };
   updatedAt: Date;
   pharmacy: PharmacyResult['pharmacy'];
-  drug: { id: number; name: string; strength: string; form: string; activeIngredient: { name: string } };
+  drug: {
+    id: number;
+    name: string;
+    strength: string;
+    form: string;
+    activeIngredient: { name: string };
+    category: { name: string; slug: string } | null;
+  };
 };
 
 @Injectable()
 export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // F1: drug name → pharmacies that have it (available > 0), nearest first.
-  async findNearest(drugName: string, location?: GeoPoint): Promise<SearchResult> {
-    const query = drugName.trim();
+  async findNearest(
+    drugName: string | undefined,
+    location?: GeoPoint,
+    categorySlug?: string,
+  ): Promise<SearchResult> {
+    const query = drugName?.trim() ?? '';
+
+    if (!query && !categorySlug) {
+      return { query, category: null, matchedDrugs: [], results: [], alternatives: [] };
+    }
+
     const matchedDrugs = await this.prisma.drug.findMany({
-      where: { name: { contains: query, mode: 'insensitive' } },
-      select: { id: true, name: true, strength: true, form: true },
+      where: {
+        ...(query ? { name: { contains: query, mode: 'insensitive' as const } } : {}),
+        ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+      },
+      select: {
+        id: true,
+        name: true,
+        strength: true,
+        form: true,
+        category: { select: { name: true, slug: true } },
+      },
       orderBy: { name: 'asc' },
     });
 
     const drugIds = matchedDrugs.map((d) => d.id);
     const results = rankByDistance(await this.findAvailableStock(drugIds), location);
 
-    // F2: nothing in stock → suggest drugs with the same active ingredient.
     const alternatives =
-      results.length === 0 && drugIds.length > 0
-        ? await this.findAlternatives(drugIds, location)
+      query && results.length === 0 && drugIds.length > 0
+        ? await this.findAlternatives(drugIds, location, categorySlug)
         : [];
 
-    return { query, matchedDrugs, results, alternatives };
+    return { query, category: categorySlug ?? null, matchedDrugs, results, alternatives };
   }
 
-  // F2: pharmacies that have a drug equivalent to one of these drugs:
-  // same active ingredient, same strength and same form (Panadol 500 mg
-  // tablet → Paramol 500 mg tablet, but NOT Panadol syrup).
-  async findAlternatives(drugIds: number[], location?: GeoPoint): Promise<PharmacyResult[]> {
+  async findAlternatives(
+    drugIds: number[],
+    location?: GeoPoint,
+    categorySlug?: string,
+  ): Promise<PharmacyResult[]> {
     const originals = await this.prisma.drug.findMany({
       where: { id: { in: drugIds } },
       select: { activeIngredientId: true, strength: true, form: true },
@@ -75,6 +110,7 @@ export class SearchService {
     const equivalents = await this.prisma.drug.findMany({
       where: {
         id: { notIn: drugIds },
+        ...(categorySlug ? { category: { slug: categorySlug } } : {}),
         OR: originals.map(({ activeIngredientId, strength, form }) => ({
           activeIngredientId,
           strength: { equals: strength, mode: 'insensitive' as const },
@@ -88,21 +124,18 @@ export class SearchService {
     return rankByDistance(rows, location);
   }
 
-  // Stock rows for these drugs where something is left to reserve.
   protected async findAvailableStock(drugIds: number[]): Promise<StockRow[]> {
     if (drugIds.length === 0) return [];
     return this.prisma.stockItem.findMany({
       where: {
         drugId: { in: drugIds },
-        quantity: { gt: this.prisma.stockItem.fields.reserved }, // available > 0
+        quantity: { gt: this.prisma.stockItem.fields.reserved },
       },
       include: stockInclude,
     });
   }
 }
 
-// Turns DB rows into results and sorts them: nearest first when we know where
-// the customer is, otherwise the pharmacy with the most units first.
 export function rankByDistance(rows: StockRow[], location?: GeoPoint): PharmacyResult[] {
   const results = rows.map((row) => ({
     stockItemId: row.id,
@@ -120,6 +153,9 @@ export function rankByDistance(rows: StockRow[], location?: GeoPoint): PharmacyR
       strength: row.drug.strength,
       form: row.drug.form,
       activeIngredient: row.drug.activeIngredient.name,
+      category: row.drug.category
+        ? { name: row.drug.category.name, slug: row.drug.category.slug }
+        : null,
     },
     available: row.quantity - row.reserved,
     price: Number(row.price.toString()),

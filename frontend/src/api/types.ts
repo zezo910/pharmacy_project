@@ -14,6 +14,7 @@ export interface PharmacyResult {
     strength: string;
     form: string;
     activeIngredient: string;
+    category: { name: string; slug: string } | null;
   };
   available: number;
   price: number;
@@ -23,7 +24,14 @@ export interface PharmacyResult {
 
 export interface SearchResult {
   query: string;
-  matchedDrugs: { id: number; name: string; strength: string; form: string }[];
+  category: string | null;
+  matchedDrugs: {
+    id: number;
+    name: string;
+    strength: string;
+    form: string;
+    category: { name: string; slug: string } | null;
+  }[];
   results: PharmacyResult[];
   alternatives: PharmacyResult[];
 }
