@@ -68,7 +68,7 @@ describe('GET /search (e2e)', () => {
 
   // Partition testing: invalid inputs are rejected with 400.
   it.each([
-    ['no drug name', { ...CUSTOMER }],
+    ['no drug name or category', { ...CUSTOMER }],
     ['a 1-letter drug name', { drug: 'P', ...CUSTOMER }],
     ['latitude above 90', { drug: 'Panadol', lat: 91, lng: 30 }],
     ['longitude below -180', { drug: 'Panadol', lat: 30, lng: -181 }],
