@@ -278,3 +278,126 @@ body {
     gap: 6px;
   }
 }
+
+
+
+.reservation-form-container {
+  margin-top: 14px;
+}
+
+.reservation-form-container > button,
+.reservation-form button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #0b6e4f;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reservation-form button:disabled,
+.reservation-form-container > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reservation-form {
+  display: grid;
+  gap: 10px;
+  max-width: 400px;
+  margin-top: 14px;
+}
+
+.reservation-form input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.reservation-form input:focus {
+  outline: none;
+  border-color: #0b6e4f;
+  box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.15);
+}
+
+.reservation-success {
+  margin-top: 14px;
+  padding: 12px;
+  background: #e6f4ee;
+  color: #0b6e4f;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+
+.dashboard-header,
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.dashboard-list {
+  display: grid;
+  gap: 16px;
+}
+
+.dashboard-card {
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+}
+
+.dashboard-card h3 {
+  margin-top: 0;
+  color: #0b6e4f;
+}
+
+.dashboard-card p {
+  margin: 8px 0;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.dashboard-actions button,
+.dashboard-header button,
+.dashboard-heading button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #0b6e4f;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-actions button:last-child {
+  background: #b42318;
+}
+
+@media (max-width: 600px) {
+  .dashboard-card {
+    padding: 14px;
+  }
+
+  .dashboard-actions button {
+    flex: 1;
+  }
+}
