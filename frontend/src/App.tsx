@@ -3,12 +3,14 @@ import { SearchPage } from './pages/SearchPage.tsx';
 import { TrackPage } from './pages/TrackPage.tsx';
 import { PharmacistLoginPage } from './pages/PharmacistLoginPage.tsx';
 import { PharmacistDashboardPage } from './pages/PharmacistDashboardPage.tsx';
+import { CustomerAccountLink, CustomerAuthPage } from './features/customer-auth/CustomerAuthPage.tsx';
 
-type Page = 'search' | 'track' | 'pharmacist' | 'pharmacy';
+type Page = 'customer' | 'search' | 'track' | 'pharmacist' | 'pharmacy';
 
 function pageFromHash(): Page {
   const hash = window.location.hash;
 
+  if (hash === '#customer') return 'customer';
   if (hash === '#track') return 'track';
   if (hash === '#pharmacist') return 'pharmacist';
 
@@ -32,9 +34,11 @@ function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  if (page === 'customer') return <CustomerAuthPage />;
+
   return (
     <>
-      <nav className="top-nav">
+      <nav className="top-nav" style={{ flexWrap: 'wrap' }}>
         <a href="#search" className={page === 'search' ? 'active' : ''}>
           Find medicine
         </a>
@@ -49,6 +53,7 @@ function App() {
         >
           Pharmacist
         </a>
+        <CustomerAccountLink />
       </nav>
 
       {page === 'search' && <SearchPage />}
