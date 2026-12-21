@@ -105,3 +105,13 @@ model Pharmacist {
   pharmacy     Pharmacy @relation(fields: [pharmacyId], references: [id])
   pharmacyId   Int
 }
+
+// Customer accounts are optional. Guest reservations keep working as before.
+model Customer {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(80)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String
+  sessionHash  String?
+  createdAt    DateTime @default(now())
+}
