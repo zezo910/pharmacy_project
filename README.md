@@ -12,4 +12,10 @@ customer collects it.
 | --- | --- |
 | Backend API (NestJS + Prisma + PostgreSQL) | [`backend/`](backend/README.md) |
 
-Live app: _to be added after deployment_.
+## Live Deployment
+
+- Frontend Demo: https://pharmalink-web-production.up.railway.app/
+- Backend API: https://pharmalink-api-production.up.railway.app/
+
+Hosted on Railway with Neon PostgreSQL.
+Current frontend deployment is a search and map preview.
