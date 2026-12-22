@@ -1,0 +1,53 @@
+type Active = 'search' | 'track' | 'pharmacist';
+
+const icons = {
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35',
+  track: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  pharmacist: 'M4 21V8l8-5 8 5v13H4Zm6-9h4m-2-2v4M9 21v-4h6v4',
+};
+
+const links: { href: string; label: string; key: Active }[] = [
+  { href: '#search', label: 'Find medicine', key: 'search' },
+  { href: '#track', label: 'Track reservation', key: 'track' },
+  { href: '#pharmacist', label: 'For pharmacists', key: 'pharmacist' },
+];
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+// Left sidebar on wide screens: navigation.
+export function AppSidebar({ active }: { active: Active }) {
+  return (
+    <aside className="site-sidebar" aria-label="Sidebar">
+      <nav className="side-nav" aria-label="Sections">
+        <span className="side-title">Menu</span>
+        {links.map((link) => (
+          <a
+            key={link.key}
+            href={link.href}
+            className={active === link.key ? 'active' : ''}
+            aria-current={active === link.key ? 'page' : undefined}
+          >
+            <Icon d={icons[link.key]} />
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    </aside>
+  );
+}
