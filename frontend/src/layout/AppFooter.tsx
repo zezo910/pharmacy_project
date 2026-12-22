@@ -8,10 +8,7 @@ export function AppFooter() {
             Pharma<span>Link</span>
           </span>
         </span>
-        <p>
-          CSCI313 Software Engineering project, Nile University. Pharmacies, prices and stock
-          are sample data.
-        </p>
+        <p>© 2026 PharmaLink</p>
       </div>
     </footer>
   );

@@ -1,5 +1,3 @@
-import { BagIllustration } from './illustrations.tsx';
-
 type Active = 'search' | 'track' | 'pharmacist';
 
 const icons = {
@@ -32,7 +30,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-// Left sidebar on wide screens: navigation and a partner card.
+// Left sidebar on wide screens: navigation.
 export function AppSidebar({ active }: { active: Active }) {
   return (
     <aside className="site-sidebar" aria-label="Sidebar">
@@ -50,18 +48,6 @@ export function AppSidebar({ active }: { active: Active }) {
           </a>
         ))}
       </nav>
-
-      {active !== 'pharmacist' && (
-        <a href="#pharmacist" className="side-ad">
-          <span className="side-ad-tag">For pharmacies</span>
-          <div className="side-ad-art">
-            <BagIllustration />
-          </div>
-          <strong>Bring your pharmacy online</strong>
-          <span>Show your stock to nearby customers.</span>
-          <span className="side-ad-cta">Pharmacist sign in</span>
-        </a>
-      )}
     </aside>
   );
 }
