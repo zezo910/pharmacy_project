@@ -22,3 +22,27 @@ export async function trackReservation(code: string): Promise<TrackedReservation
   }
   return res.json();
 }
+
+export async function cancelReservation(
+  code: string,
+  customerPhone: string,
+): Promise<{ code: string; status: 'CANCELLED' }> {
+  const res = await fetch(
+    `${API_BASE}/reservations/track/${encodeURIComponent(code)}/cancel`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customerPhone }),
+    },
+  );
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const message = Array.isArray(body?.message)
+      ? body.message.join(', ')
+      : body?.message;
+    throw new Error(message ?? `Cancellation failed (${res.status})`);
+  }
+
+  return res.json();
+}
