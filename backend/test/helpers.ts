@@ -15,5 +15,5 @@ export async function createTestApp() {
 
 // Empties every table so each test starts from a known state.
 export async function resetDatabase(prisma: PrismaService) {
-  await prisma.$executeRaw`TRUNCATE "Reservation", "Pharmacist", "StockItem", "Drug", "ActiveIngredient", "Pharmacy" RESTART IDENTITY CASCADE`;
+  await prisma.$executeRaw`TRUNCATE "Reservation", "Pharmacist", "StockItem", "Drug", "Category", "ActiveIngredient", "Pharmacy" RESTART IDENTITY CASCADE`;
 }
