@@ -401,3 +401,49 @@ body {
     flex: 1;
   }
 }
+/* Customer self-cancel, shown only for a pending reservation */
+.cancel-reservation {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.cancel-reservation label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.cancel-reservation-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cancel-reservation-row input {
+  flex: 1 1 180px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.cancel-reservation-row button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #dc2626;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cancel-reservation-row button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.success {
+  color: #166534;
+  font-weight: 600;
+}

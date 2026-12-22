@@ -48,6 +48,59 @@ export class ReservationsService {
   cancel(reservationId: number, pharmacyId: number): Promise<Reservation> {
     return this.transitionReservation(reservationId, pharmacyId, 'CANCELLED');
   }
+  
+  async cancelByCustomer(
+  rawCode: string,
+  customerPhone: string,
+): Promise<{ code: string; status: 'CANCELLED' }> {
+  const code = rawCode.trim().toUpperCase();
+
+  if (!/^PL-[A-F0-9]{12}$/.test(code)) {
+    throw new BadRequestException(
+      'A reservation code looks like PL-3F2A9B7C1D0E',
+    );
+  }
+
+  const reservation = await this.prisma.reservation.findUnique({
+    where: { code },
+    select: {
+      id: true,
+      code: true,
+      customerPhone: true,
+      status: true,
+      stockItem: { select: { pharmacyId: true } },
+    },
+  });
+
+  if (!reservation || reservation.customerPhone !== customerPhone) {
+    throw new NotFoundException(
+      'Reservation not found or phone number does not match',
+    );
+  }
+
+  if (reservation.status !== 'PENDING') {
+    throw new ConflictException(
+      'Only a pending reservation can be cancelled',
+    );
+  }
+
+  try {
+    await this.transitionReservation(
+      reservation.id,
+      reservation.stockItem.pharmacyId,
+      'CANCELLED',
+    );
+  } catch (error) {
+    if (error instanceof ConflictException) {
+      throw new ConflictException(
+        'Only a pending reservation can be cancelled',
+      );
+    }
+    throw error;
+  }
+
+  return { code: reservation.code, status: 'CANCELLED' };
+}
 
   private async transitionReservation(
     reservationId: number,

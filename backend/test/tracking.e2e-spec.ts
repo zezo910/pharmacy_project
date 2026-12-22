@@ -95,4 +95,109 @@ describe('GET /reservations/track/:code (e2e)', () => {
     await http().get('/reservations/track/PL-000000000000').expect(404);
     await http().get('/reservations/track/hello').expect(400);
   });
+
+  it('lets the customer cancel a pending reservation with the booking phone', async () => {
+    const { code } = await reservePanadolAtNear(2);
+    const stockBefore = await prisma.stockItem.findUniqueOrThrow({
+      where: {
+        pharmacyId_drugId: {
+          pharmacyId: world.near.id,
+          drugId: world.panadol.id,
+        },
+      },
+    });
+
+    const wrongPhone = await http()
+      .patch(`/reservations/track/${code}/cancel`)
+      .send({ customerPhone: '01099999999' })
+      .expect(404);
+
+    expect(wrongPhone.body.message).toBe(
+      'Reservation not found or phone number does not match',
+    );
+
+    const stillPending = await http()
+      .get(`/reservations/track/${code}`)
+      .expect(200);
+    expect(stillPending.body.status).toBe('PENDING');
+
+    const cancelled = await http()
+      .patch(`/reservations/track/${code.toLowerCase()}/cancel`)
+      .send({ customerPhone: '01012345678' })
+      .expect(200);
+
+    expect(cancelled.body).toEqual({ code, status: 'CANCELLED' });
+
+    const stockAfter = await prisma.stockItem.findUniqueOrThrow({
+      where: { id: stockBefore.id },
+    });
+    expect(stockAfter.quantity).toBe(stockBefore.quantity);
+    expect(stockAfter.reserved).toBe(stockBefore.reserved - 2);
+
+    await http()
+      .patch(`/reservations/track/${code}/cancel`)
+      .send({ customerPhone: '01012345678' })
+      .expect(409);
+
+    const stockAfterSecondCancel = await prisma.stockItem.findUniqueOrThrow({
+      where: { id: stockBefore.id },
+    });
+    expect(stockAfterSecondCancel.reserved).toBe(stockAfter.reserved);
+  });
+
+  it('does not reveal whether the code or the phone was wrong', async () => {
+    const unknownCode = await http()
+      .patch('/reservations/track/PL-000000000000/cancel')
+      .send({ customerPhone: '01012345678' })
+      .expect(404);
+
+    expect(unknownCode.body.message).toBe(
+      'Reservation not found or phone number does not match',
+    );
+  });
+
+  it('rejects a malformed code or phone with 400', async () => {
+    const { code } = await reservePanadolAtNear();
+
+    await http()
+      .patch('/reservations/track/hello/cancel')
+      .send({ customerPhone: '01012345678' })
+      .expect(400);
+
+    await http()
+      .patch(`/reservations/track/${code}/cancel`)
+      .send({ customerPhone: '0101234567' })
+      .expect(400);
+  });
+
+  it.each(['COLLECTED', 'CANCELLED', 'EXPIRED'] as const)(
+    'returns 409 when the customer tries to cancel a %s reservation',
+    async (status) => {
+      const { id, code } = await reservePanadolAtNear();
+      await prisma.reservation.update({
+        where: { id },
+        data: { status },
+      });
+
+      const stockBefore = await prisma.stockItem.findUniqueOrThrow({
+        where: {
+          pharmacyId_drugId: {
+            pharmacyId: world.near.id,
+            drugId: world.panadol.id,
+          },
+        },
+      });
+
+      await http()
+        .patch(`/reservations/track/${code}/cancel`)
+        .send({ customerPhone: '01012345678' })
+        .expect(409);
+
+      const stockAfter = await prisma.stockItem.findUniqueOrThrow({
+        where: { id: stockBefore.id },
+      });
+      expect(stockAfter.reserved).toBe(stockBefore.reserved);
+      expect(stockAfter.quantity).toBe(stockBefore.quantity);
+    },
+  );
 });
