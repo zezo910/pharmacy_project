@@ -3,7 +3,12 @@ import { SearchPage } from './pages/SearchPage.tsx';
 import { TrackPage } from './pages/TrackPage.tsx';
 import { PharmacistLoginPage } from './pages/PharmacistLoginPage.tsx';
 import { PharmacistDashboardPage } from './pages/PharmacistDashboardPage.tsx';
-import { CustomerAccountLink, CustomerAuthPage } from './features/customer-auth/CustomerAuthPage.tsx';
+import { CustomerAuthPage } from './features/customer-auth/CustomerAuthPage.tsx';
+import { AppFooter } from './layout/AppFooter.tsx';
+import { AppHeader } from './layout/AppHeader.tsx';
+import { HowItWorks } from './layout/HowItWorks.tsx';
+import './layout/leaflet-icons.ts';
+import './styles/theme.css';
 
 type Page = 'customer' | 'search' | 'track' | 'pharmacist' | 'pharmacy';
 
@@ -36,39 +41,34 @@ function App() {
 
   if (page === 'customer') return <CustomerAuthPage />;
 
+  const active = page === 'pharmacy' ? 'pharmacist' : page;
+
   return (
-    <>
-      <nav className="top-nav" style={{ flexWrap: 'wrap' }}>
-        <a href="#search" className={page === 'search' ? 'active' : ''}>
-          Find medicine
-        </a>
+    <div className={`site page-${page}`}>
+      <AppHeader active={active} />
 
-        <a href="#track" className={page === 'track' ? 'active' : ''}>
-          Track my reservation
-        </a>
+      <main className="site-main">
+        {page === 'search' && (
+          <>
+            <SearchPage />
+            <HowItWorks />
+          </>
+        )}
 
-        <a
-          href="#pharmacist"
-          className={page === 'pharmacist' || page === 'pharmacy' ? 'active' : ''}
-        >
-          Pharmacist
-        </a>
-        <CustomerAccountLink />
-      </nav>
+        {page === 'track' && (
+          <div className="app">
+            <h1>Track your reservation</h1>
+            <TrackPage />
+          </div>
+        )}
 
-      {page === 'search' && <SearchPage />}
+        {page === 'pharmacist' && <PharmacistLoginPage />}
 
-      {page === 'track' && (
-        <div className="app">
-          <h1>Track your reservation</h1>
-          <TrackPage />
-        </div>
-      )}
+        {page === 'pharmacy' && <PharmacistDashboardPage />}
+      </main>
 
-      {page === 'pharmacist' && <PharmacistLoginPage />}
-
-      {page === 'pharmacy' && <PharmacistDashboardPage />}
-    </>
+      <AppFooter />
+    </div>
   );
 }
 
