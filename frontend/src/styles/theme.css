@@ -493,6 +493,10 @@
   margin-top: 20px;
 }
 
+.site .track-card .address {
+  margin-left: 0; /* no pharmacy icon to line up with on this card */
+}
+
 /* ---------- Pharmacist login: one centered card ---------- */
 
 .page-pharmacist .app {
