@@ -14,13 +14,6 @@ const links: { href: string; label: string; key: Active }[] = [
   { href: '#pharmacist', label: 'For pharmacists', key: 'pharmacist' },
 ];
 
-// General, safe advice only. Not medical instructions.
-const tips = [
-  'Check the expiry date on the box before you use a medicine.',
-  'Keep medicines in a cool, dry place away from children.',
-  'Ask your pharmacist before you take two medicines together.',
-];
-
 function Icon({ d }: { d: string }) {
   return (
     <svg
@@ -39,7 +32,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-// Left sidebar on wide screens: navigation, health tips and a partner card.
+// Left sidebar on wide screens: navigation and a partner card.
 export function AppSidebar({ active }: { active: Active }) {
   return (
     <aside className="site-sidebar" aria-label="Sidebar">
@@ -58,17 +51,6 @@ export function AppSidebar({ active }: { active: Active }) {
         ))}
       </nav>
 
-      <section className="side-tips" aria-labelledby="tips-title">
-        <span className="side-title" id="tips-title">
-          Health tips
-        </span>
-        <ul>
-          {tips.map((tip) => (
-            <li key={tip}>{tip}</li>
-          ))}
-        </ul>
-      </section>
-
       {active !== 'pharmacist' && (
         <a href="#pharmacist" className="side-ad">
           <span className="side-ad-tag">For pharmacies</span>
@@ -76,7 +58,7 @@ export function AppSidebar({ active }: { active: Active }) {
             <BagIllustration />
           </div>
           <strong>Bring your pharmacy online</strong>
-          <span>Show your stock to nearby customers and manage reservations in one place.</span>
+          <span>Show your stock to nearby customers.</span>
           <span className="side-ad-cta">Pharmacist sign in</span>
         </a>
       )}

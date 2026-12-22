@@ -16,7 +16,7 @@ const slides: Slide[] = [
   {
     tag: 'New on PharmaLink',
     title: 'Reserve now, pay at the pharmacy',
-    text: 'Hold your medicine for free. Pay only when you pick it up.',
+    text: 'No online payment needed.',
     cta: 'Find a medicine',
     href: '#search',
     art: <BagIllustration />,
@@ -25,7 +25,7 @@ const slides: Slide[] = [
   {
     tag: 'Winter care',
     title: 'Stay ready for cold season',
-    text: 'Check which pharmacies near you have your usual medicines in stock.',
+    text: 'See which pharmacies near you have it.',
     cta: 'Search near me',
     href: '#search',
     art: <PillsIllustration />,
@@ -34,7 +34,7 @@ const slides: Slide[] = [
   {
     tag: 'Always in the loop',
     title: 'Track every reservation',
-    text: 'Use your PL code to see if your order is ready or already collected.',
+    text: 'Check its status with your PL code.',
     cta: 'Track my reservation',
     href: '#track',
     art: <TrackIllustration />,

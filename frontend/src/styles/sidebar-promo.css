@@ -81,37 +81,6 @@
   color: #fff;
 }
 
-.side-tips ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.side-tips li {
-  position: relative;
-  padding: 8px 12px 8px 30px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.side-tips li::before {
-  content: "";
-  position: absolute;
-  left: 12px;
-  top: 13px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #7cc4a8;
-}
-
 .side-ad {
   position: relative;
   display: flex;
@@ -221,12 +190,12 @@
 
 .promo-slide {
   display: grid;
-  grid-template-columns: 1fr 220px;
+  grid-template-columns: 1fr 170px;
   align-items: center;
   gap: 24px;
   flex: 0 0 100%;
-  min-height: 210px;
-  padding: 28px 32px;
+  min-height: 170px;
+  padding: 22px 32px;
   border-radius: 20px;
   overflow: hidden;
 }
@@ -354,4 +323,23 @@
   .promo-slide p {
     font-size: 14px;
   }
+}
+
+/* ---------- Lighter home page ---------- */
+
+/* The tagline under the title already says this. */
+.page-search .app > .subtitle {
+  display: none;
+}
+
+.how-it-works li {
+  padding: 18px 20px;
+}
+
+.how-it-works p {
+  font-size: 14px;
+}
+
+.page-search .demo-notice {
+  margin-top: 18px;
 }

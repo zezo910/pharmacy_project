@@ -3,17 +3,17 @@ const steps = [
   {
     icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35',
     title: 'Search your medicine',
-    text: 'Type the name or pick a category. We show the nearest pharmacies that have it in stock.',
+    text: 'See the nearest pharmacies that have it.',
   },
   {
     icon: 'M9 12l2 2 4-4M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z',
     title: 'Reserve in seconds',
-    text: 'Only your name and phone. No account needed. If it is sold out, we suggest an equivalent.',
+    text: 'Just your name and phone.',
   },
   {
     icon: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
     title: 'Pick it up with your code',
-    text: 'Show your reservation code at the pharmacy. Track its status any time.',
+    text: 'Show your code at the pharmacy.',
   },
 ];
 
