@@ -6,9 +6,12 @@ import { PharmacistDashboardPage } from './pages/PharmacistDashboardPage.tsx';
 import { CustomerAuthPage } from './features/customer-auth/CustomerAuthPage.tsx';
 import { AppFooter } from './layout/AppFooter.tsx';
 import { AppHeader } from './layout/AppHeader.tsx';
+import { AppSidebar } from './layout/AppSidebar.tsx';
+import { PromoBanner } from './layout/PromoBanner.tsx';
 import { HowItWorks } from './layout/HowItWorks.tsx';
 import './layout/leaflet-icons.ts';
 import './styles/theme.css';
+import './styles/sidebar-promo.css';
 
 type Page = 'customer' | 'search' | 'track' | 'pharmacist' | 'pharmacy';
 
@@ -47,25 +50,30 @@ function App() {
     <div className={`site page-${page}`}>
       <AppHeader active={active} />
 
-      <main className="site-main">
-        {page === 'search' && (
-          <>
-            <SearchPage />
-            <HowItWorks />
-          </>
-        )}
+      <div className="site-body">
+        <AppSidebar active={active} />
 
-        {page === 'track' && (
-          <div className="app">
-            <h1>Track your reservation</h1>
-            <TrackPage />
-          </div>
-        )}
+        <main className="site-main">
+          {page === 'search' && (
+            <>
+              <SearchPage />
+              <PromoBanner />
+              <HowItWorks />
+            </>
+          )}
 
-        {page === 'pharmacist' && <PharmacistLoginPage />}
+          {page === 'track' && (
+            <div className="app">
+              <h1>Track your reservation</h1>
+              <TrackPage />
+            </div>
+          )}
 
-        {page === 'pharmacy' && <PharmacistDashboardPage />}
-      </main>
+          {page === 'pharmacist' && <PharmacistLoginPage />}
+
+          {page === 'pharmacy' && <PharmacistDashboardPage />}
+        </main>
+      </div>
 
       <AppFooter />
     </div>
