@@ -2,9 +2,9 @@
 !include _style.iuml
 title Sequence Diagram - Reserve a drug (no account)
 actor Customer
-participant "ReservationForm\n(Next.js)" as UI
-participant "ReservationController" as CTRL
-participant "ReservationService" as SVC
+participant "ReservationForm\n(React)" as UI
+participant "ReservationsController" as CTRL
+participant "ReservationsService" as SVC
 database "PostgreSQL\n(Prisma)" as DB
 Customer -> UI : enter name, phone, quantity
 UI -> UI : validate fields
@@ -18,10 +18,10 @@ alt available >= requested
   SVC -> DB : COMMIT
   SVC --> CTRL : reservation
   CTRL --> UI : 201 Created + code
-  UI --> Customer : "Reserved! Your code is PL-4821"
+  UI --> Customer : "Reserved! Your code is PL-3F2A9B7C1D0E"
 else not enough stock
   SVC -> DB : ROLLBACK
   CTRL --> UI : 409 Conflict
-  UI --> Customer : "Not enough stock, try another pharmacy"
+  UI --> Customer : "Not enough stock available"
 end
 @enduml

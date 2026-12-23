@@ -2,13 +2,13 @@
 !include _style.iuml
 title Sequence Diagram - Search drug and show nearest pharmacies (with alternative)
 actor Customer
-participant "SearchPage\n(Next.js)" as UI
+participant "SearchPage\n(React)" as UI
 participant "DrugsController\n(NestJS)" as CTRL
 participant "SearchService" as SVC
 database "PostgreSQL\n(Prisma)" as DB
 Customer -> UI : type "Panadol", allow location
 UI -> CTRL : GET /search?drug=Panadol&lat&lng
-CTRL -> SVC : findNearest(drug, lat, lng)
+CTRL -> SVC : findNearest(drug, location, category)
 SVC -> DB : find stock rows where drug matches\nand available > 0
 DB --> SVC : pharmacies list
 alt pharmacies found
@@ -19,6 +19,6 @@ else no pharmacy has it
   DB --> SVC : alternative drugs + pharmacies
   SVC --> CTRL : alternatives (nearest first)
 end
-CTRL --> UI : JSON {results, alternatives}
+CTRL --> UI : JSON {matchedDrugs, results, alternatives}
 UI --> Customer : markers on map + list
 @enduml

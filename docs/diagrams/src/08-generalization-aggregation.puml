@@ -5,12 +5,14 @@ hide empty members
 package "Generalization (inheritance)" {
   abstract class Person {
     name
-    phone
-  }
-  class Customer
-  class Pharmacist {
     email
     passwordHash
+  }
+  class Customer {
+    sessionHash
+  }
+  class Pharmacist {
+    phone
   }
   Person <|-- Customer
   Person <|-- Pharmacist
@@ -18,9 +20,11 @@ package "Generalization (inheritance)" {
 package "Aggregation (whole / part)" {
   class Pharmacy
   class StockItem
+  class Category
   class Drug
   class ActiveIngredient
   Pharmacy o-- "0..*" StockItem : stock list
   ActiveIngredient o-- "0..*" Drug : drugs sharing\nthe ingredient
+  Category o-- "0..*" Drug : drugs in\nthe category
 }
 @enduml

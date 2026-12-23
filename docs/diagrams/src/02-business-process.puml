@@ -4,7 +4,7 @@ title Process Model - Getting a medicine through PharmaLink
 |Customer|
 start
 :Open PharmaLink website;
-:Type drug name;
+:Type drug name\nor choose a category;
 |PharmaLink System|
 :Find pharmacies that have the drug in stock;
 if (Drug available nearby?) then (yes)
