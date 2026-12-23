@@ -1,5 +1,7 @@
 # PharmaLink: System Models
 
+The requirements behind these models are in [`SRS.md`](SRS.md).
+
 These diagrams apply the models from **Chapter 5 (System Modeling)** and the labs to PharmaLink.
 Sources are in [`diagrams/src`](diagrams/src) as PlantUML (`.puml`), so they can be edited and re-rendered.
 
@@ -8,7 +10,7 @@ Sources are in [`diagrams/src`](diagrams/src) as PlantUML (`.puml`), so they can
 | 1 | Context model | External | [Context](#1-context-model) |
 | 2 | Process model (business process) | External | [Process](#2-process-model) |
 | 3 | Use case diagram + tabular use cases | Interaction | [Use cases](#3-use-case-model) |
-| 4 | Sequence diagrams (3) | Interaction | [Sequences](#4-sequence-diagrams) |
+| 4 | Sequence diagrams (4) | Interaction | [Sequences](#4-sequence-diagrams) |
 | 5 | Class diagram | Structural | [Class](#5-class-diagram) |
 | 6 | Generalization + aggregation | Structural | [Generalization](#6-generalization-and-aggregation) |
 | 7 | Activity diagram (data-driven model) | Behavioral | [Activity](#7-activity-diagram-data-driven) |
@@ -32,8 +34,8 @@ A business process with swimlanes: how a customer gets a medicine, from search t
 ## 3. Use case model
 ![Use case diagram](diagrams/03-use-case.png)
 
-**«include»**: searching always shows the map. **«extend»**: alternatives appear only when the drug is not available.
-**Actors:** Customer (guest), Pharmacist, Map Service (external system).
+**«include»**: searching always shows the map, and every dashboard action needs a login. **«extend»**: alternatives appear only when the drug is not available, and a customer can cancel only while the reservation is PENDING.
+**Actors:** Customer (guest, or signed in with an optional account), Pharmacist, Map Service (external system).
 
 ### Tabular description: Reserve a drug
 
@@ -78,14 +80,17 @@ A business process with swimlanes: how a customer gets a medicine, from search t
 ### 4.3 Collect or cancel a reservation
 ![Sequence: collect or cancel](diagrams/06-seq-collect.png)
 
+### 4.4 Track and cancel by the customer
+![Sequence: track and cancel](diagrams/14-seq-track-cancel.png)
+
 ## 5. Class diagram
 Classes, attributes, operations, associations with multiplicity, an enumeration, inheritance and aggregation.
 
 ![Class diagram](diagrams/07-class.png)
 
 ## 6. Generalization and aggregation
-- **Generalization:** `Customer` and `Pharmacist` inherit `name` and `phone` from `Person`; `Pharmacist` adds login data.
-- **Aggregation:** a `Pharmacy` is made of its `StockItem`s; an `ActiveIngredient` groups all `Drug`s that contain it (alternatives = same ingredient, strength and form).
+- **Generalization:** `Customer` and `Pharmacist` share the name, email and password of a `Person`. This is a design view: in the database they are two separate tables.
+- **Aggregation:** a `Pharmacy` is made of its `StockItem`s; an `ActiveIngredient` groups all `Drug`s that contain it (alternatives = same ingredient, strength and form); a `Category` groups the drugs shown together in the shop.
 
 ![Generalization and aggregation](diagrams/08-generalization-aggregation.png)
 
@@ -103,8 +108,8 @@ How a reservation **reacts to events**. Each transition is written as `event [gu
 |---|---|
 | Pending | Quantity is held; reservation shows on the pharmacist's dashboard |
 | Collected | Customer took the drug; stock decreased |
-| Cancelled | Pharmacist cancelled; held quantity returned |
-| Expired | (Optional) not collected in 24 hours; held quantity returned |
+| Cancelled | Pharmacist or customer cancelled; held quantity returned |
+| Expired | Planned, not implemented yet: not collected in 24 hours; held quantity returned |
 
 ## 9. Architectural model
 A **layered client-server** architecture: presentation (controllers), business logic (services) and data access (Prisma).
@@ -112,6 +117,8 @@ A **layered client-server** architecture: presentation (controllers), business l
 ![Architecture](diagrams/11-architecture.png)
 
 ## 10. CI/CD pipeline
+GitHub Actions runs the checks on every Pull Request. The app is hosted on Railway; the workflow files have no deploy step.
+
 ![CI/CD](diagrams/12-cicd.png)
 
 ## 11. Scrum process

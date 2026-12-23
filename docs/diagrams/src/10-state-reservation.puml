@@ -4,8 +4,8 @@ title State Diagram (event-driven) - Reservation
 hide empty description
 [*] --> Pending : customer submits form\n[available >= qty] / reserved += qty
 Pending --> Collected : pharmacist clicks "Collected"\n/ quantity -= qty, reserved -= qty
-Pending --> Cancelled : pharmacist clicks "Cancel"\n/ reserved -= qty
-Pending --> Expired : 24 hours pass (optional)\n/ reserved -= qty
+Pending --> Cancelled : pharmacist or customer cancels\n/ reserved -= qty
+Pending -[dashed]-> Expired : 24 hours pass (planned, not built yet)\n/ reserved -= qty
 Collected --> [*]
 Cancelled --> [*]
 Expired --> [*]

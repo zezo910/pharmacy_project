@@ -1,0 +1,33 @@
+@startuml
+!include _style.iuml
+title Sequence Diagram - Customer tracks and cancels a reservation
+actor Customer
+participant "TrackPage\n(React)" as UI
+participant "TrackingController" as CTRL
+participant "TrackingService" as TRK
+participant "ReservationsService" as RES
+database "PostgreSQL\n(Prisma)" as DB
+Customer -> UI : enter reservation code
+UI -> CTRL : GET /reservations/track/{code}
+CTRL -> TRK : track(code)
+TRK -> DB : find reservation by code
+alt code found
+  DB --> TRK : reservation
+  TRK --> UI : status, quantity, drug, pharmacy\n(no customer name or phone)
+  UI --> Customer : show status
+else unknown code
+  TRK --> UI : 404 Not Found
+end
+opt status is PENDING and customer wants to cancel
+  Customer -> UI : enter phone number, confirm
+  UI -> CTRL : PATCH /reservations/track/{code}/cancel
+  CTRL -> RES : cancelByCustomer(code, phone)
+  RES -> DB : find reservation by code
+  alt phone matches
+    RES -> DB : status = CANCELLED\nreserved = reserved - qty
+    RES --> UI : 200 CANCELLED
+  else phone does not match
+    RES --> UI : 404 Not Found
+  end
+end
+@enduml

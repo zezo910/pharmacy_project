@@ -8,11 +8,11 @@ start
 partition "GitHub Actions (CI)" {
   :Install dependencies;
   :Lint + build;
-  :Run unit + API tests;
+  :Run unit + end-to-end tests\n(real PostgreSQL);
 }
 if (All checks pass?) then (yes)
   :Team member reviews and merges PR;
-  partition "GitHub Actions (CD)" {
+  partition "Railway (hosting)" {
     :Deploy backend + frontend;
   }
   :Live app updated;

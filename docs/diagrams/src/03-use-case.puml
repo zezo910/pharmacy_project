@@ -1,33 +1,40 @@
 @startuml
 !include _style.iuml
-title Use Case Diagram - PharmaLink (core scope)
+title Use Case Diagram - PharmaLink
 left to right direction
 actor Customer as C
 actor Pharmacist as P
 actor "Map Service" as M <<system>>
 rectangle PharmaLink {
   usecase "Search for a drug" as UC1
-  usecase "View nearest pharmacies\non map" as UC2
-  usecase "View alternative drugs\n(same active ingredient)" as UC3
-  usecase "Reserve a drug\n(name + phone form)" as UC4
-  usecase "Log in to dashboard" as UC5
-  usecase "View reservations" as UC6
-  usecase "Mark reservation\nas Collected" as UC7
-  usecase "Cancel reservation" as UC8
-  usecase "Update stock" as UC9
+  usecase "Browse by category" as UC2
+  usecase "View nearest pharmacies\non map" as UC3
+  usecase "View alternative drugs\n(same active ingredient)" as UC4
+  usecase "Reserve a drug\n(name + phone form)" as UC5
+  usecase "Track reservation\nby code" as UC6
+  usecase "Cancel own reservation\n(code + phone)" as UC7
+  usecase "Sign up / log in\n(optional account)" as UC8
+  usecase "View pending reservations" as UC9
+  usecase "Mark reservation\nas Collected" as UC10
+  usecase "Cancel a reservation" as UC11
+  usecase "Log in to dashboard" as UC12
+  usecase "Update stock" as UC13
 }
 C --> UC1
-C --> UC4
-UC1 ..> UC2 : <<include>>
-UC3 ..> UC1 : <<extend>>\n[drug not available]
-UC2 --> M
-P --> UC5
-P --> UC6
-P --> UC7
-P --> UC8
+C --> UC2
+C --> UC5
+C --> UC6
+C --> UC8
+UC1 ..> UC3 : <<include>>
+UC2 ..> UC3 : <<include>>
+UC1 <.. UC4 : <<extend>>\n[drug not available]
+UC6 <.. UC7 : <<extend>>\n[status is PENDING]
+UC3 --> M
 P --> UC9
-UC6 ..> UC5 : <<include>>
-UC7 ..> UC5 : <<include>>
-UC8 ..> UC5 : <<include>>
-UC9 ..> UC5 : <<include>>
+P --> UC10
+P --> UC11
+UC9 ..> UC12 : <<include>>
+UC10 ..> UC12 : <<include>>
+UC11 ..> UC12 : <<include>>
+UC10 ..> UC13 : <<include>>
 @enduml
