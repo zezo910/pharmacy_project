@@ -22,7 +22,8 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:categories": "tsx prisma/add-categories.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
