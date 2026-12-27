@@ -20,6 +20,10 @@ npm run start:dev             # API on http://localhost:3000
 
 Open http://localhost:3000 and you should see `{"status":"ok"}`.
 
+`npm run db:seed` empties the tables first, so never run it on the live database.
+To add only the shop categories to a database that already has drugs, run
+`npm run db:categories`. It deletes nothing and is safe to run twice.
+
 ## Tests
 
 | Command | What it runs |
